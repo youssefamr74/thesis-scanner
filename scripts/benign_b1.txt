@@ -1,0 +1,131 @@
+# B1: popular, normal libraries from Maven Central (benign)
+# Format: groupId:artifactId  (latest stable version is picked automatically)
+# Spring Boot *starter* JARs are left out on purpose: they contain almost no code.
+
+# Spring Framework
+org.springframework:spring-core
+org.springframework:spring-beans
+org.springframework:spring-context
+org.springframework:spring-aop
+org.springframework:spring-expression
+org.springframework:spring-web
+org.springframework:spring-webmvc
+org.springframework:spring-webflux
+org.springframework:spring-jdbc
+org.springframework:spring-tx
+org.springframework:spring-orm
+org.springframework:spring-messaging
+org.springframework:spring-jms
+
+# Spring Boot, Security, Data
+org.springframework.boot:spring-boot
+org.springframework.boot:spring-boot-autoconfigure
+org.springframework.boot:spring-boot-actuator
+org.springframework.security:spring-security-core
+org.springframework.security:spring-security-web
+org.springframework.security:spring-security-config
+org.springframework.security:spring-security-crypto
+org.springframework.data:spring-data-commons
+org.springframework.data:spring-data-jpa
+org.springframework.kafka:spring-kafka
+org.springframework.retry:spring-retry
+
+# JSON, YAML, serialisation
+com.fasterxml.jackson.core:jackson-databind
+com.fasterxml.jackson.core:jackson-core
+com.fasterxml.jackson.core:jackson-annotations
+com.fasterxml.jackson.datatype:jackson-datatype-jsr310
+com.fasterxml.jackson.dataformat:jackson-dataformat-yaml
+com.fasterxml.jackson.dataformat:jackson-dataformat-xml
+com.google.code.gson:gson
+org.yaml:snakeyaml
+com.google.protobuf:protobuf-java
+
+# General utilities
+com.google.guava:guava
+org.apache.commons:commons-lang3
+org.apache.commons:commons-collections4
+org.apache.commons:commons-text
+org.apache.commons:commons-compress
+org.apache.commons:commons-csv
+org.apache.commons:commons-math3
+commons-io:commons-io
+commons-codec:commons-codec
+commons-cli:commons-cli
+com.github.ben-manes.caffeine:caffeine
+org.mapstruct:mapstruct
+io.vavr:vavr
+joda-time:joda-time
+org.jsoup:jsoup
+com.opencsv:opencsv
+
+# Logging
+org.slf4j:slf4j-api
+ch.qos.logback:logback-classic
+ch.qos.logback:logback-core
+org.apache.logging.log4j:log4j-api
+org.apache.logging.log4j:log4j-core
+
+# HTTP, web servers, networking
+org.apache.httpcomponents.client5:httpclient5
+org.apache.httpcomponents.core5:httpcore5
+com.squareup.okhttp3:okhttp
+com.squareup.retrofit2:retrofit
+io.netty:netty-buffer
+io.netty:netty-transport
+io.netty:netty-handler
+io.netty:netty-codec-http
+io.projectreactor:reactor-core
+io.projectreactor.netty:reactor-netty-http
+org.apache.tomcat.embed:tomcat-embed-core
+org.eclipse.jetty:jetty-server
+io.undertow:undertow-core
+io.grpc:grpc-core
+
+# Databases and persistence
+org.hibernate.orm:hibernate-core
+com.zaxxer:HikariCP
+org.postgresql:postgresql
+com.mysql:mysql-connector-j
+com.h2database:h2
+org.flywaydb:flyway-core
+org.liquibase:liquibase-core
+org.mybatis:mybatis
+org.jooq:jooq
+org.mongodb:mongodb-driver-sync
+redis.clients:jedis
+io.lettuce:lettuce-core
+
+# Messaging
+org.apache.kafka:kafka-clients
+com.rabbitmq:amqp-client
+
+# Jakarta APIs and validation
+jakarta.validation:jakarta.validation-api
+jakarta.persistence:jakarta.persistence-api
+jakarta.servlet:jakarta.servlet-api
+org.hibernate.validator:hibernate-validator
+
+# Security and tokens
+org.bouncycastle:bcprov-jdk18on
+io.jsonwebtoken:jjwt-api
+io.jsonwebtoken:jjwt-impl
+com.auth0:java-jwt
+com.nimbusds:nimbus-jose-jwt
+
+# Monitoring
+io.micrometer:micrometer-core
+io.micrometer:micrometer-observation
+
+# Testing libraries
+org.junit.jupiter:junit-jupiter-api
+org.mockito:mockito-core
+org.assertj:assertj-core
+
+# Templates, documents, scheduling
+org.thymeleaf:thymeleaf
+org.freemarker:freemarker
+org.apache.poi:poi
+org.apache.pdfbox:pdfbox
+org.quartz-scheduler:quartz
+com.google.inject:guice

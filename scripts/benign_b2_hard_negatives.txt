@@ -1,0 +1,35 @@
+# B2: "hard negatives". Legitimate libraries that use the same scary APIs as malware:
+# running processes, loading classes at runtime, bytecode generation, native code,
+# scripting, SSH, remote control. Used to measure false positives.
+
+# Running system commands
+org.apache.commons:commons-exec
+org.zeroturnaround:zt-exec
+com.github.oshi:oshi-core
+org.apache.ant:ant
+
+# Bytecode generation and runtime class loading
+net.bytebuddy:byte-buddy
+net.bytebuddy:byte-buddy-agent
+org.javassist:javassist
+cglib:cglib
+org.ow2.asm:asm
+org.objenesis:objenesis
+org.aspectj:aspectjweaver
+
+# Scripting and expression engines
+org.apache.groovy:groovy
+org.mvel:mvel2
+org.apache.commons:commons-jexl3
+org.openjdk.nashorn:nashorn-core
+
+# Native code
+net.java.dev.jna:jna
+
+# Network tools, SSH, containers, clusters
+com.github.mwiede:jsch
+org.eclipse.jgit:org.eclipse.jgit
+org.testcontainers:testcontainers
+com.github.docker-java:docker-java-core
+io.fabric8:kubernetes-client-api
+com.hazelcast:hazelcast
