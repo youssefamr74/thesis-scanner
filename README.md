@@ -54,6 +54,35 @@ pip install pandas
 python scripts/check_features.py
 ```
 
+## 5. Malware samples, set M3 (INSIDE THE VM ONLY)
+
+Run the whole pipeline inside the Ubuntu VM, and copy only `features.csv` and `manifest.csv`
+out (through Git). Those two files are plain numbers and text and contain no malware.
+
+```bash
+# inside the VM, in the project folder
+sudo apt install -y openjdk-17-jdk maven python3-pip git
+pip install pyzipper pandas
+export MB_AUTH_KEY=your-key
+
+python3 scripts/download_jars.py scripts/benign_b1.txt --set B1
+python3 scripts/download_jars.py scripts/benign_b2_hard_negatives.txt --set B2
+python3 scripts/fetch_malwarebazaar.py --limit 50 --extract      # small test first
+python3 scripts/fetch_malwarebazaar.py --limit 1000 --extract    # full run
+
+cd analyzer && mvn clean package && cd ..
+java -jar analyzer/target/scanner.jar extract data/jars data/malware/M3/jars
+python3 scripts/check_features.py
+```
+
+- Samples arrive as AES-encrypted ZIPs (password `infected`) in `data/malware/M3/zips/`.
+- `--extract` unpacks each to `data/malware/M3/jars/<sha256>.jar` and checks the hash. The
+  extractor only reads these files. Never run them.
+- In the manifest, `artifact_id` holds the malware family (STRRAT, jRAT and so on). Use it to
+  group samples in cross-validation, the same way libraries are grouped.
+- `data/malware/`, `data/jars/` and all `.zip` files are in `.gitignore`. Check `git status`
+  before every push from the VM.
+
 ## The features (82)
 
 | Group | Columns | Meaning |
