@@ -66,6 +66,27 @@ final class JarFeatures {
             "/etc/shadow", ".bash_history");
     private static final List<String> SHELL_STRINGS = List.of("cmd.exe", "/bin/sh", "/bin/bash", "powershell");
 
+    /** Dangerous classes, as malware writes them when it hides a call behind reflection. */
+    private static final Set<String> SENSITIVE_CLASS_NAMES = Set.of(
+            "java.lang.Runtime", "java.lang.ProcessBuilder", "java.lang.ClassLoader", "java.net.URLClassLoader",
+            "java.net.Socket", "java.net.URL", "java.net.HttpURLConnection", "java.net.http.HttpClient",
+            "javax.crypto.Cipher", "java.util.Base64", "javax.script.ScriptEngineManager", "sun.misc.Unsafe",
+            "java.lang.invoke.MethodHandles");
+    /** Dangerous methods. Must match the whole string, so "exec" inside a sentence does not count. */
+    private static final Set<String> SENSITIVE_METHOD_NAMES = Set.of(
+            "exec", "getRuntime", "defineClass", "openConnection", "openStream", "loadLibrary", "getenv", "getDecoder");
+
+    /** "java/lang/Runtime" and "Ljava/lang/Runtime;" both become "java.lang.Runtime". */
+    private static String asClassName(String s) {
+        String t = s.trim();
+        if (t.startsWith("L") && t.endsWith(";")) t = t.substring(1, t.length() - 1);
+        return t.replace('/', '.');
+    }
+
+    static boolean isSensitiveName(String s) {
+        return SENSITIVE_CLASS_NAMES.contains(asClassName(s)) || SENSITIVE_METHOD_NAMES.contains(s.trim());
+    }
+
     private JarFeatures() {}
 
     static Map<String, Number> extract(String jarPath) throws IOException {
@@ -123,7 +144,7 @@ final class JarFeatures {
             long[] comboCount = new long[COMBOS.length];
             boolean[] catInAnyClinit = new boolean[n];
             int classes = 0, methods = 0, namedMethods = 0, shortClassNames = 0, shortMethodNames = 0, clinits = 0;
-            long calls = 0, instructions = 0;
+            long calls = 0, instructions = 0, reflectionHidden = 0;
             StringStats strings = new StringStats();
 
             for (ZipEntry e : entries) {
@@ -156,6 +177,7 @@ final class JarFeatures {
                     instructions += m.instructions.size();
 
                     boolean[] seen = new boolean[n];
+                    boolean hasSensitiveName = false;  // a dangerous class/method name written as a string
                     for (AbstractInsnNode insn : m.instructions) {
                         if (insn instanceof MethodInsnNode call) {
                             calls++;
@@ -169,6 +191,7 @@ final class JarFeatures {
                             seen[i] = true;
                         } else if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof String s) {
                             strings.add(s);
+                            if (isSensitiveName(s)) hasSensitiveName = true;
                         } else if (insn instanceof InvokeDynamicInsnNode indy) {
                             // Java 9+ compiles "a" + b into invokedynamic; the constant text is a
                             // "recipe" argument where \u0001 marks each variable. Keep the text.
@@ -176,6 +199,7 @@ final class JarFeatures {
                                 if (arg instanceof String s) {
                                     String text = s.replace("\u0001", "").replace("\u0002", "");
                                     if (!text.isEmpty()) strings.add(text);
+                                    if (isSensitiveName(text)) hasSensitiveName = true;
                                 }
                             }
                         }
@@ -184,6 +208,8 @@ final class JarFeatures {
                     for (int c = 0; c < COMBOS.length; c++) {
                         if (seen[CATS.indexOf(COMBOS[c][0])] && seen[CATS.indexOf(COMBOS[c][1])]) comboCount[c]++;
                     }
+                    // The hiding trick: reflection plus a dangerous name in the same method
+                    if (hasSensitiveName && seen[CATS.indexOf("reflection")]) reflectionHidden++;
                     if (isClinit) {
                         for (int i = 0; i < n; i++) if (seen[i]) catInAnyClinit[i] = true;
                     }
@@ -218,6 +244,7 @@ final class JarFeatures {
             for (int c = 0; c < COMBOS.length; c++) {
                 f.put("combo_" + COMBOS[c][0].replace('-', '_') + "_" + COMBOS[c][1].replace('-', '_'), comboCount[c]);
             }
+            f.put("combo_reflection_sensitive_name", reflectionHidden);
 
             // Group 4: strings
             strings.writeTo(f);
@@ -241,6 +268,7 @@ final class JarFeatures {
     /** Collects statistics over every string constant in the JAR. */
     private static final class StringStats {
         long total, measured, highEntropy, base64Like, ips, urls, suspiciousHosts, sensitivePaths, shell;
+        long sensitiveClassNames, sensitiveMethodNames;
         double entropySum, entropyMax;
 
         void add(String s) {
@@ -259,6 +287,8 @@ final class JarFeatures {
             if (containsAny(lower, SUSPICIOUS_HOSTS)) suspiciousHosts++;
             if (containsAny(lower, SENSITIVE_PATHS)) sensitivePaths++;
             if (containsAny(lower, SHELL_STRINGS)) shell++;
+            if (SENSITIVE_CLASS_NAMES.contains(asClassName(s))) sensitiveClassNames++;
+            if (SENSITIVE_METHOD_NAMES.contains(s.trim())) sensitiveMethodNames++;
         }
 
         void writeTo(Map<String, Number> f) {
@@ -272,6 +302,8 @@ final class JarFeatures {
             f.put("n_suspicious_host_strings", suspiciousHosts);
             f.put("n_sensitive_path_strings", sensitivePaths);
             f.put("n_shell_strings", shell);
+            f.put("n_sensitive_class_strings", sensitiveClassNames);
+            f.put("n_sensitive_method_strings", sensitiveMethodNames);
         }
     }
 
